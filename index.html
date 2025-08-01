@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Professional Stopwatch</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --primary: #4caf50;
+      --secondary: #007bff;
+      --danger: #dc3545;
+      --warning: #ffc107;
+      --bg: #f9f9f9;
+      --text: #333;
+      --shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      text-align: center;
+      background: #fff;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      width: 90%;
+      max-width: 400px;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      font-size: 2rem;
+    }
+
+    #stopwatch {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    button {
+      flex: 1 1 45%;
+      padding: 10px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      cursor: pointer;
+      transition: all 0.2s ease-in-out;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    .start { background-color: var(--primary); }
+    .pause { background-color: var(--warning); }
+    .reset { background-color: var(--danger); }
+    .lap   { background-color: var(--secondary); }
+
+    ul#laps {
+      list-style: none;
+      padding: 0;
+      margin-top: 10px;
+      max-height: 200px;
+      overflow-y: auto;
+      text-align: left;
+    }
+
+    #laps li {
+      background-color: #f1f1f1;
+      border-left: 5px solid var(--secondary);
+      padding: 10px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      box-shadow: var(--shadow);
+    }
+
+    @media (max-width: 480px) {
+      .buttons {
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>⏱ Stopwatch</h1>
+    <div id="stopwatch">00:00:00.000</div>
+
+    <div class="buttons">
+      <button class="start" onclick="start()">Start</button>
+      <button class="pause" onclick="pause()">Pause</button>
+      <button class="reset" onclick="reset()">Reset</button>
+      <button class="lap" onclick="lap()">Lap</button>
+    </div>
+
+    <ul id="laps"></ul>
+  </div>
+
+  <script>
+    let startTime, elapsedTime = 0, timerInterval, lastLapTime = 0;
+
+    const display = document.getElementById('stopwatch');
+    const lapsList = document.getElementById('laps');
+
+    function timeToString(time) {
+      const date = new Date(time);
+      const minutes = String(date.getUTCMinutes()).padStart(2, '0');
+      const seconds = String(date.getUTCSeconds()).padStart(2, '0');
+      const milliseconds = String(date.getUTCMilliseconds()).padStart(3, '0');
+      return `${minutes}:${seconds}.${milliseconds}`;
+    }
+
+    function start() {
+      if (!timerInterval) {
+        startTime = Date.now() - elapsedTime;
+        timerInterval = setInterval(() => {
+          elapsedTime = Date.now() - startTime;
+          display.textContent = timeToString(elapsedTime);
+        }, 10);
+      }
+    }
+
+    function pause() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function reset() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      elapsedTime = 0;
+      lastLapTime = 0;
+      display.textContent = "00:00:00.000";
+      lapsList.innerHTML = '';
+    }
+
+    function lap() {
+      if (!timerInterval) return;
+
+      const currentTime = elapsedTime;
+      const lapTime = currentTime - lastLapTime;
+      lastLapTime = currentTime;
+
+      const lapItem = document.createElement('li');
+      lapItem.textContent = `Lap ${lapsList.children.length + 1} ➤ Total: ${timeToString(currentTime)} | Interval: ${timeToString(lapTime)}`;
+      lapsList.appendChild(lapItem);
+    }
+  </script>
+
+</body>
+</html>
